@@ -7,6 +7,7 @@ A Fabric mod for Minecraft 26.4 that lets everything that already stacks stack t
 - **Saves and syncs.** Big stacks survive saving, loading, and being sent between server and client, including stacks stored inside shulker boxes.
 - **Bundles stay vanilla.** A bundle still fills up with 64 cobblestone or 16 ender pearls. Without this, a bundle could hold about a billion of anything.
 - **Comparators stay vanilla.** Comparators read a chest as if the stacks were vanilla sized, so item sorters and fill meters keep working. A slot with more than a vanilla stack counts as one full slot.
+- **/give works.** Giving yourself a stackable item no longer fails with "can't give more than -100".
 - **Readable counts.** Counts of 1,000 and up are shortened in slots (1.2K, 45M, 1.0B) and the exact count is shown in the tooltip.
 
 Install it on both the server and every client. Not compatible with Unlimited Stacks.

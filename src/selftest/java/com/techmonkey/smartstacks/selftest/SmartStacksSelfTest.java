@@ -95,5 +95,33 @@ public final class SmartStacksSelfTest implements ModInitializer {
             comparatorChest.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
         }
         check("comparator: a full chest reads 15", () -> AbstractContainerMenu.getRedstoneSignalFromContainer(comparatorChest) == 15);
+
+        check("/give 64 redstone works", () -> giveCount(server, Items.REDSTONE, 64) == 64);
+        check("/give 1000 cobblestone works", () -> giveCount(server, Items.COBBLESTONE, 1000) == 1000);
+        check("/give 1 diamond sword still works", () -> giveCount(server, Items.DIAMOND_SWORD, 1) == 1);
+    }
+
+    /** Runs /give's own code for a fake player and returns how many of the item ended up in its inventory. */
+    private int giveCount(MinecraftServer server, net.minecraft.world.item.Item item, int count) {
+        try {
+            var player = net.fabricmc.fabric.api.entity.FakePlayer.get(server.overworld());
+            player.getInventory().clearContent();
+            var giveItem = net.minecraft.server.commands.GiveCommand.class.getDeclaredMethod("giveItem",
+                    net.minecraft.commands.CommandSourceStack.class, net.minecraft.commands.arguments.item.ItemInput.class, java.util.Collection.class, int.class);
+            giveItem.setAccessible(true);
+            giveItem.invoke(null, server.createCommandSourceStack(),
+                    new net.minecraft.commands.arguments.item.ItemInput(item.builtInRegistryHolder(), net.minecraft.core.component.DataComponentPatch.EMPTY),
+                    List.of(player), count);
+            int total = 0;
+            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                ItemStack stack = player.getInventory().getItem(slot);
+                if (stack.is(item)) total += stack.getCount();
+            }
+            return total;
+        } catch (Throwable failure) {
+            Throwable cause = failure instanceof java.lang.reflect.InvocationTargetException ite ? ite.getCause() : failure;
+            SmartStacks.LOGGER.info("SELFTEST give failed: {}", cause.toString());
+            return -1;
+        }
     }
 }
